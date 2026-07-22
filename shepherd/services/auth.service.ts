@@ -1,7 +1,8 @@
 import { supabase } from '../src/lib/supabase';
+import { User, Session, AuthChangeEvent } from '@supabase/supabase-js';
 
 export const authService = {
-  async login(email: string, password: string) {
+  async login(email: string, password: string): Promise<{ user: User | null; session: Session | null }> {
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -15,7 +16,7 @@ export const authService = {
     }
   },
 
-  async signUp(email: string, password: string) {
+  async signUp(email: string, password: string): Promise<{ user: User | null; session: Session | null }> {
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -29,7 +30,7 @@ export const authService = {
     }
   },
 
-  async logout() {
+  async logout(): Promise<void> {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
@@ -38,7 +39,7 @@ export const authService = {
     }
   },
 
-  async getCurrentUser() {
+  async getCurrentUser(): Promise<User | null> {
     try {
       const {
         data: { user },
@@ -52,7 +53,7 @@ export const authService = {
     }
   },
 
-  async getSession() {
+  async getSession(): Promise<Session | null> {
     try {
       const {
         data: { session },
@@ -66,11 +67,11 @@ export const authService = {
     }
   },
 
-  onAuthStateChange(callback: (event: string, session: any) => void) {
+  onAuthStateChange(callback: (event: AuthChangeEvent, session: Session | null) => void) {
     return supabase.auth.onAuthStateChange(callback);
   },
 
-  async resetPassword(email: string) {
+  async resetPassword(email: string): Promise<void> {
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email);
       if (error) throw error;
@@ -79,7 +80,7 @@ export const authService = {
     }
   },
 
-  async updatePassword(newPassword: string) {
+  async updatePassword(newPassword: string): Promise<void> {
     try {
       const { error } = await supabase.auth.updateUser({
         password: newPassword,

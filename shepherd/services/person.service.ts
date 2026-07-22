@@ -1,8 +1,11 @@
 import { supabase } from "@/src/lib/supabase";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Tables, TablesInsert, TablesUpdate, Database } from "@/src/types/database";
+
+type ClassMember = Database["public"]["Functions"]["get_class_members_for_attendance"]["Returns"];
 
 export const personService = {
-    async getPerson(personId: string) {
+    async getPerson(personId: string): Promise<{ success: true; person: Tables<"persons"> } | { success: false; error: string }> {
         try {
             const { data, error } = await supabase
                 .from("persons")
@@ -11,12 +14,13 @@ export const personService = {
                 .single();
             if (error) throw error;
             return { success: true, person: data };
-        } catch (error: any) {
-            return { success: false, error: error.message };
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            return { success: false, error: message };
         }
     },
 
-    async getCurrentPerson(authUserId: string) {
+    async getCurrentPerson(authUserId: string): Promise<{ success: true; person: Tables<"persons"> } | { success: false; error: string }> {
         try {
             const { data, error } = await supabase
                 .from("persons")
@@ -26,12 +30,13 @@ export const personService = {
             if (error) throw error;
             await AsyncStorage.setItem("current_person", JSON.stringify(data));
             return { success: true, person: data };
-        } catch (error: any) {
-            return { success: false, error: error.message };
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            return { success: false, error: message };
         }
     },
 
-    async getClassMembers(classId: string) {
+    async getClassMembers(classId: string): Promise<{ success: true; members: ClassMember } | { success: false; error: string }> {
         try {
             const { data, error } = await supabase.rpc(
                 "get_class_members_for_attendance",
@@ -40,25 +45,27 @@ export const personService = {
                 },
             );
             if (error) throw error;
-            return { success: true, members: data };
-        } catch (error: any) {
-            return { success: false, error: error.message };
+            return { success: true, members: data ?? [] };
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            return { success: false, error: message };
         }
     },
 
-    async createPerson(personData: any) {
+    async createPerson(personData: TablesInsert<"persons">): Promise<{ success: true; person: Tables<"persons">[] | null } | { success: false; error: string }> {
         try {
             const { data, error } = await supabase
                 .from("persons")
                 .insert([personData]);
             if (error) throw error;
             return { success: true, person: data };
-        } catch (error: any) {
-            return { success: false, error: error.message };
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            return { success: false, error: message };
         }
     },
 
-    async updatePerson(personId: string, personData: any) {
+    async updatePerson(personId: string, personData: TablesUpdate<"persons">): Promise<{ success: true; person: Tables<"persons">[] | null } | { success: false; error: string }> {
         try {
             const { data, error } = await supabase
                 .from("persons")
@@ -66,12 +73,13 @@ export const personService = {
                 .eq("id", personId);
             if (error) throw error;
             return { success: true, person: data };
-        } catch (error: any) {
-            return { success: false, error: error.message };
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            return { success: false, error: message };
         }
     },
 
-    async deletePerson(personId: string) {
+    async deletePerson(personId: string): Promise<{ success: true } | { success: false; error: string }> {
         try {
             const { error } = await supabase
                 .from("persons")
@@ -79,12 +87,13 @@ export const personService = {
                 .eq("id", personId);
             if (error) throw error;
             return { success: true };
-        } catch (error: any) {
-            return { success: false, error: error.message };
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            return { success: false, error: message };
         }
     },
 
-    async searchPersons(query: string, classId = null) {
+    async searchPersons(query: string, classId: string | null = null): Promise<{ success: true; results: Tables<"persons">[] } | { success: false; error: string }> {
         try {
             let qry = supabase
                 .from("persons")
@@ -98,22 +107,25 @@ export const personService = {
 
             const { data, error } = await qry.limit(20);
             if (error) throw error;
-            return { success: true, results: data };
-        } catch (error: any) {
-            return { success: false, error: error.message };
+            return { success: true, results: data ?? [] };
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            return { success: false, error: message };
         }
     },
 
-    async getFrequentAbsentees(daysBack = 60) {
+    async getFrequentAbsentees(daysBack: number = 60): Promise<{ success: true; absentees: Tables<"frequent_absentees">[] } | { success: false; error: string }> {
         try {
             const { data, error } = await supabase
                 .from("frequent_absentees")
                 .select("*")
                 .limit(20);
             if (error) throw error;
-            return { success: true, absentees: data };
-        } catch (error: any) {
-            return { success: false, error: error.message };
+            return { success: true, absentees: data ?? [] };
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            return { success: false, error: message };
         }
     },
 };
+

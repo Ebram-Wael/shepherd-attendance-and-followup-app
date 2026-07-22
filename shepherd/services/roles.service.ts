@@ -24,7 +24,7 @@ export const rolesService = {
   },
 
 
-  async assignRole(personId: string, roleId: string, scopeType: string, scopeId: string) {
+  async assignRole(personId: string, roleId: number, scopeType: string, scopeId: string) {
     try {
       const { data, error } = await supabase
         .from('person_roles')
@@ -47,7 +47,7 @@ export const rolesService = {
   },
 
 
-  async removeRole(personId: string, roleId: string, scopeId: string) {
+  async removeRole(personId: string, roleId: number, scopeId: string) {
     try {
       const { error } = await supabase
         .from('person_roles')
