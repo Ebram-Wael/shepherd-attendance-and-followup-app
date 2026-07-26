@@ -2,6 +2,8 @@ import React from "react";
 import {
   ScrollView,
   StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,22 +21,39 @@ export default function Screen({
 }: Props) {
   if (scroll) {
     return (
-      <SafeAreaView style={styles.safe}>
-        <ScrollView
-          contentContainerStyle={styles.container}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {children}
-        </ScrollView>
-      </SafeAreaView>
+
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+
+        <SafeAreaView style={styles.safe}>
+          <ScrollView
+            contentContainerStyle={styles.container}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {children}
+          </ScrollView>
+        </SafeAreaView>
+
+      </KeyboardAvoidingView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      {children}
-    </SafeAreaView>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+
+      <SafeAreaView style={styles.container}>
+        {children}
+      </SafeAreaView>
+    </KeyboardAvoidingView>
+
+
+
   );
 }
 
@@ -50,3 +69,6 @@ const styles = StyleSheet.create({
     padding: 20,
   },
 });
+
+
+
