@@ -56,7 +56,8 @@ export const personService = {
         try {
             const { data, error } = await supabase
                 .from("persons")
-                .insert([personData]);
+                .insert([personData])
+                .select();
             if (error) throw error;
             return { success: true, person: data };
         } catch (error: unknown) {

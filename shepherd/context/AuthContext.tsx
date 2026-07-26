@@ -163,19 +163,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
         // Create corresponding person record in the database
         const personResult = await personService.createPerson({
           auth_user_id: data.user.id,
-          full_name: fullName,
-          phone: phone,
-          gender: gender,
-          class_id: classId,
+          full_name: fullName.trim(),
+          phone: phone.trim() ? phone.trim() : null,
+          gender: gender || 'male',
+          class_id: classId || null,
           status: 'active',
         });
 
         if (!personResult.success) {
-          console.log("Person Error:", personResult.error);
+          console.error("Person creation error:", personResult.error);
           throw new Error(
             typeof personResult.error === "string"
               ? personResult.error
-              : JSON.stringify(personResult.error)
+              : "فشل إنشاء بيانات الشماس/المخدوم."
           );
         }
         await checkAuth(data.user);
